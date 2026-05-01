@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Job Tracker Pro</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+  <body class="dark-mode">
+    <div class="app-container">
+      <!-- Sidebar / Navigation -->
+      <aside class="sidebar">
+        <div class="logo-container">
+          <i class="fa-solid fa-briefcase"></i>
+          <h1>JobTracker</h1>
+        </div>
+
+        <nav class="nav-menu">
+          <a href="#" class="nav-link active" data-view="dashboard"
+            ><i class="fa-solid fa-chart-pie"></i> <span>Dashboard</span></a
+          >
+          <a href="#" class="nav-link" data-view="applications"><i class="fa-solid fa-list"></i> <span>Applications</span></a>
+          <a href="#" class="nav-link" data-view="analytics"><i class="fa-solid fa-chart-line"></i> <span>Analytics</span></a>
+          <a href="#" class="nav-link" data-view="settings"><i class="fa-solid fa-gear"></i> <span>Settings</span></a>
+        </nav>
+
+        <div class="theme-toggle-container">
+          <span><i class="fa-solid fa-sun"></i> Light Mode</span>
+          <label class="switch">
+            <input type="checkbox" id="theme-toggle" checked />
+            <span class="slider round"></span>
+          </label>
+          <span><i class="fa-solid fa-moon"></i> Dark Mode</span>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="main-content">
+        <header class="top-header">
+          <div class="header-title">
+            <h2 id="page-title">Dashboard</h2>
+            <p id="page-desc">Track and manage your job applications.</p>
+          </div>
+          <div class="header-actions">
+            <button id="add-job-btn" class="primary-btn">
+              <i class="fa-solid fa-plus"></i> Add New Job
+            </button>
+            <div class="user-profile">
+              <span id="user-email" class="user-email"></span>
+              <img
+                id="user-avatar"
+                src="https://ui-avatars.com/api/?name=User&background=6c5ce7&color=fff"
+                alt="User Profile"
+              />
+              <button
+                id="logout-btn"
+                class="secondary-btn logout-btn"
+                title="Sign Out"
+              >
+                <i class="fa-solid fa-arrow-right-from-bracket"></i>
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <!-- Views Container -->
+        <div class="views-container">
+          <!-- Dashboard View -->
+          <div id="view-dashboard" class="view-section active">
+            <!-- Stats Overview -->
+        <section class="stats-container">
+          <div class="stat-card total">
+            <div class="stat-icon"><i class="fa-solid fa-folder-open"></i></div>
+            <div class="stat-details">
+              <h3 id="stat-total">0</h3>
+              <p>Total Applications</p>
+            </div>
+          </div>
+          <div class="stat-card rejected">
+            <div class="stat-icon">
+              <i class="fa-solid fa-circle-xmark"></i>
+            </div>
+            <div class="stat-details">
+              <h3 id="stat-rejected">0</h3>
+              <p>Rejected</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Filters -->
+        <div class="controls-container">
+          <div class="search-box">
+            <i class="fa-solid fa-search"></i>
+            <input
+              type="text"
+              id="search-input"
+              placeholder="Search by company or role..."
+            />
+          </div>
+        </div>
+
+        <!-- Job Board -->
+        <section class="job-board">
+          <!-- Loader -->
+          <div id="loader" class="loader-container">
+            <div class="spinner"></div>
+            <p>Loading your jobs...</p>
+          </div>
+
+          <!-- Empty State -->
+          <div id="empty-state" class="empty-state hidden">
+            <img
+              src="https://illustrations.popsy.co/amber/freelancer.svg"
+              alt="No Jobs"
+              width="250"
+            />
+            <h3>No jobs found</h3>
+            <p>
+              Start tracking your first application by clicking the "Add New
+              Job" button.
+            </p>
+          </div>
+
+          <!-- Job List -->
+          <div id="jobs-container" class="jobs-grid">
+            <!-- Job Cards injected by JS -->
+          </div>
+        </section>
+          </div> <!-- End Dashboard View -->
+
+          <!-- Applications View -->
+          <div id="view-applications" class="view-section hidden">
+            <div class="table-container">
+              <table class="applications-table">
+                <thead>
+                  <tr>
+                    <th>Company & Role</th>
+                    <th>Date Applied</th>
+                    <th>Status</th>
+                    <th>Expected Salary</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="table-body">
+                  <!-- Rows injected by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div> <!-- End Applications View -->
+
+          <!-- Analytics View -->
+          <div id="view-analytics" class="view-section hidden">
+            <div class="analytics-grid">
+              <div class="chart-card">
+                <h3>Applications by Status</h3>
+                <div class="chart-container">
+                  <canvas id="statusChart"></canvas>
+                </div>
+              </div>
+              <div class="chart-card">
+                <h3>Applications by Work Model</h3>
+                <div class="chart-container">
+                  <canvas id="modelChart"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Settings View -->
+          <div id="view-settings" class="view-section hidden">
+            <div class="settings-container">
+              <!-- Profile Settings -->
+              <div class="settings-card">
+                <h3>Profile Settings</h3>
+                <form id="profile-form" class="settings-form">
+                  <div class="form-group" style="margin-bottom: 1rem;">
+                    <label for="profile-name">Display Name</label>
+                    <input type="text" id="profile-name" placeholder="e.g. John Doe" />
+                  </div>
+                  <div class="form-group" style="margin-bottom: 1.5rem;">
+                    <label for="profile-photo">Photo URL (Optional)</label>
+                    <input type="url" id="profile-photo" placeholder="https://example.com/photo.jpg" />
+                  </div>
+                  <button type="submit" id="save-profile-btn" class="primary-btn">Save Profile</button>
+                </form>
+              </div>
+
+              <!-- Danger Zone -->
+              <div class="settings-card danger-zone">
+                <h3 style="color: var(--status-rejected);">Danger Zone</h3>
+                <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">Once you delete all your applications, there is no going back. Please be certain.</p>
+                <button id="delete-all-btn" class="secondary-btn" style="color: var(--status-rejected); border-color: var(--status-rejected);">
+                  <i class="fa-solid fa-triangle-exclamation"></i> Delete All Applications
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div> <!-- End Views Container -->
+      </main>
+    </div>
+
+    <!-- Modal for Add/Edit Job -->
+    <div id="job-modal" class="modal-overlay hidden">
+      <div class="modal-content glass-panel">
+        <div class="modal-header">
+          <h3 id="modal-title">Add New Job Application</h3>
+          <button id="close-modal-btn" class="close-btn">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <form id="job-form">
+          <input type="hidden" id="job-id" />
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="company">Company Name *</label>
+              <input
+                type="text"
+                id="company"
+                required
+                placeholder="e.g. Google, Microsoft"
+              />
+            </div>
+            <div class="form-group">
+              <label for="job-title">Job Title *</label>
+              <input
+                type="text"
+                id="job-title"
+                required
+                placeholder="e.g. Frontend Engineer"
+              />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="work-model">Work Model</label>
+              <select id="work-model">
+                <option value="Remote">Remote</option>
+                <option value="Hybrid">Hybrid</option>
+                <option value="On-site">On-site</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="location">Location</label>
+              <input
+                type="text"
+                id="location"
+                placeholder="e.g. Jakarta, Indonesia"
+              />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="salary">Expected Salary</label>
+              <div class="input-group">
+                <select id="currency" style="max-width: 90px; border-top-right-radius: 0; border-bottom-right-radius: 0; border-right: none;">
+                  <option value="IDR">IDR</option>
+                  <option value="USD">USD</option>
+                  <option value="SGD">SGD</option>
+                  <option value="JPY">JPY</option>
+                  <option value="CNY">CNY</option>
+                </select>
+                <input type="text" id="salary" placeholder="e.g. 15,000,000" style="border-top-left-radius: 0; border-bottom-left-radius: 0;" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="status">Current Status *</label>
+              <input type="text" id="status" list="status-options" required placeholder="e.g. Applied, Technical Test" />
+              <datalist id="status-options">
+                <option value="Saved">
+                <option value="Applied">
+                <option value="Assessment">
+                <option value="Interview 1">
+                <option value="Interview 2">
+                <option value="Offered">
+                <option value="Rejected">
+              </datalist>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="applied-date">Date Applied</label>
+              <input type="date" id="applied-date" />
+            </div>
+            <div class="form-group">
+              <label for="job-url">Job Post URL</label>
+              <input type="url" id="job-url" placeholder="https://..." />
+            </div>
+          </div>
+
+          <div class="form-group full-width">
+            <label for="notes">Notes / Interview Feedback</label>
+            <textarea
+              id="notes"
+              rows="4"
+              placeholder="Add any details, links to assignments, or feedback..."
+            ></textarea>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" id="cancel-btn" class="secondary-btn">
+              Cancel
+            </button>
+            <button type="submit" id="save-btn" class="primary-btn">
+              Save Application
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Error/Notification Toast -->
+    <div id="toast" class="toast hidden">
+      <i class="fa-solid fa-circle-info"></i>
+      <span id="toast-message">Notification message</span>
+    </div>
+    <!-- Authentication Overlay -->
+    <div id="auth-overlay" class="auth-overlay">
+      <div class="auth-card glass-panel">
+        <div
+          class="logo-container"
+          style="justify-content: center; margin-bottom: 2rem"
+        >
+          <i class="fa-solid fa-briefcase"></i>
+          <h1>JobTracker</h1>
+        </div>
+        <h2 style="text-align: center; margin-bottom: 1.5rem">Welcome Back</h2>
+        <form id="login-form">
+          <div class="form-group full-width">
+            <label for="login-email">Email Address</label>
+            <input
+              type="email"
+              id="login-email"
+              required
+              placeholder="you@example.com"
+            />
+          </div>
+          <div class="form-group full-width" style="margin-bottom: 2rem">
+            <label for="login-password">Password</label>
+            <input
+              type="password"
+              id="login-password"
+              required
+              placeholder="••••••••"
+            />
+          </div>
+          <button
+            type="submit"
+            id="login-btn"
+            class="primary-btn"
+            style="width: 100%; justify-content: center"
+          >
+            Sign In
+          </button>
+        </form>
+        <p id="auth-error" class="auth-error hidden"></p>
+      </div>
+    </div>
+
+    <!-- Firebase SDK Setup -->
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
